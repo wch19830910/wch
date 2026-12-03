@@ -8,8 +8,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # 2026-10-28 修改声明：从Only.Ads排除冲突规则；其余通过审查的规则保留原顺序和选项。
 # 上游：https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge-module-Only.Ads.sgmodule
-# 上游SHA256：c7fe76236b09667b557b0fb5599ff8ece7edef9e6f14a68d3232271a7382ab45
-# 来源域名658条；保留654条；排除4条；跳过IP规则13条。
+# 上游SHA256：97795a581ac1fd6eb59e8e3d87fb894b218d2a6416a31ede7ff37f77f286959b
+# 来源域名657条；保留653条；排除4条；跳过IP规则13条。
 # 排除不是强制DIRECT：被排除请求继续按你已有配置分流。pre-matching拒绝不能靠普通DIRECT或调整模块顺序覆盖。
 # 许可、原始快照、构建与测试源码随仓库公开；无任何保证。
 # 许可：https://github.com/wch19830910/wch/blob/main/Surge/licenses/AWAvenue-GPL-3.0.txt
@@ -463,7 +463,6 @@ DOMAIN,p2-be-pack-sign.pglstatp-toutiao.com,REJECT,extended-matching,pre-matchin
 DOMAIN,p2-lm.adkwai.com,REJECT,extended-matching,pre-matching
 DOMAIN,p3-be-pack-sign.pglstatp-toutiao.com,REJECT,extended-matching,pre-matching
 DOMAIN,p3-lm.adkwai.com,REJECT,extended-matching,pre-matching
-DOMAIN,p3-tt.byteimg.com,REJECT,extended-matching,pre-matching
 DOMAIN,p4-be-pack-sign.pglstatp-toutiao.com,REJECT,extended-matching,pre-matching
 DOMAIN,p5-be-pack-sign.pglstatp-toutiao.com,REJECT,extended-matching,pre-matching
 DOMAIN,p6-be-pack-sign.pglstatp-toutiao.com,REJECT,extended-matching,pre-matching
