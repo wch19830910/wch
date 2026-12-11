@@ -23,9 +23,11 @@ const CHECK_ONLY = process.argv.includes('--check');
 const AUDITED_SHA256 = new Map([
   [SOURCE_URL, '3d09d41ed78536e091612afd10fc471455ae82b274bbbf2f0b37399078e1677b'],
   [SCRIPT_URL, '6ba468eb994e3843d69563f8f3b31c2d63a62a68d60fc3a1fd61947c1546936f'],
-  [KEY_MODULE_URL, '088b5d872f5c34ff79e6947a950d4d3093e6b91291a872eb7819f118ff434324'],
-  [KEY_SCRIPT_URL, 'b729d3f27bcb4992b7dc8d82ef7563af7b2a1380976f55975166f68defe3c393'],
 ]);
+const HISTORICAL_REFERENCES = [
+  { url: KEY_MODULE_URL, sha256: '088b5d872f5c34ff79e6947a950d4d3093e6b91291a872eb7819f118ff434324' },
+  { url: KEY_SCRIPT_URL, sha256: 'b729d3f27bcb4992b7dc8d82ef7563af7b2a1380976f55975166f68defe3c393' },
+];
 const ARGUMENTS = [
   ['hideDiscover', 0, '隐藏底部发现'], ['hideRoam', 0, '隐藏底部漫游'], ['hideNotes', 0, '隐藏底部笔记'],
   ['hideGreeting', 0, '隐藏首页问候语'], ['hideDailyRecommend', 0, '隐藏每日推荐'],
@@ -231,7 +233,7 @@ function renderModule(source, javascript, parsed) {
     '# 本地自定义功能独立编写；不内嵌、转载或运行 Keywos 原脚本。',
     '# 上游规则 SHA256：' + createHash('sha256').update(source).digest('hex'),
     '# 上游脚本 SHA256：' + createHash('sha256').update(javascript).digest('hex'),
-    '# 四份上游源均按已审查 hash 保护；变化时停止自动发布，人工兼容审查并测试后才能更新。',
+    '# 两份构建来源均按已审查 hash 保护；变化时停止自动发布。Keywos 仅保留为历史设计参考。',
     '# 生成脚本：Surge/scripts/build-netease-music.mjs；自定义源码：netease-customize.mjs / netease-runtime.mjs。',
     '# 单个响应入口，统一解码/处理/编码；参数由 Surge 原生模块参数表保存。',
     '# 为保留真实会员数据，自定义层接管会员侧栏响应，不再将整个会员 data 清空。',
@@ -272,18 +274,13 @@ async function writeIfChanged(path, content) {
 }
 
 async function main() {
-  const [source, javascript, keyModule, keyScript] = await Promise.all([
+  const [source, javascript] = await Promise.all([
     fetchText(SOURCE_URL, 1024 * 1024),
     fetchText(SCRIPT_URL, 5 * 1024 * 1024),
-    fetchText(KEY_MODULE_URL, 1024 * 1024),
-    fetchText(KEY_SCRIPT_URL, 5 * 1024 * 1024),
   ]);
   const hashes = [
     [SOURCE_URL, source], [SCRIPT_URL, javascript],
-    [KEY_MODULE_URL, keyModule], [KEY_SCRIPT_URL, keyScript],
   ].map(([url, content]) => ({ url, sha256: requireAudited(url, content) }));
-  // Keywos 文件仅检查审阅版本/语法，不内嵌、不执行，也不保存它们的正文副本。
-  new Script(keyScript, { filename: 'Keywos-reference-only.js' });
   const parsed = parseSource(source);
   const script = renderScript(javascript);
   const module = renderModule(source, javascript, parsed);
@@ -291,11 +288,12 @@ async function main() {
     name: 'NetEaseMusic merged customization',
     reviewedOn: '2026-10-25',
     mode: 'ddgksf2013 backbone with independently implemented feature ideas',
-    keywosNotice: 'Reference only. Keywos source is not embedded, redistributed or executed. No license grant is assumed.',
-    updatePolicy: 'Check every six hours; any upstream hash change stops publishing until manual compatibility review and tests.',
+    keywosNotice: 'Historical design references only. The build does not fetch, embed, redistribute or execute Keywos source. No license grant is assumed.',
+    updatePolicy: 'Check every six hours; any build input hash change stops publishing until manual compatibility review and tests.',
     sources: hashes,
+    historicalReferences: HISTORICAL_REFERENCES,
   }, null, 2) + '\n';
-  console.log(`校验通过：${JSON.stringify(parsed.counts)}；合并为 1 个响应入口、14 个参数；四份上游已审核。`);
+  console.log(`校验通过：${JSON.stringify(parsed.counts)}；合并为 1 个响应入口、14 个参数；两份构建来源已校验。`);
   if (CHECK_ONLY) {
     console.log('只校验，不写入成品。');
     return;
