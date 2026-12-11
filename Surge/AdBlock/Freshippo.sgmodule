@@ -8,7 +8,7 @@
 #!surge_version=5.14.2(Build3405,SDK18.2)
 #!homepage=https://github.com/zirawell/R-Store/tree/main/Rule/Surge/README.md
 #!icon=https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/freshippo.png
-#!date=2026-05-09
+#!date=2026-11-26
 #!raw-url=https://raw.githubusercontent.com/wch19830910/wch/main/Surge/AdBlock/Freshippo.sgmodule
 
 # SPDX-License-Identifier: GPL-3.0-only
@@ -16,9 +16,9 @@
 # 许可证：https://github.com/wch19830910/wch/blob/main/Surge/licenses/zirawell-GPL-3.0.txt（仓库内 Surge/licenses/zirawell-GPL-3.0.txt）。
 # 无任何保证；配置检查不等于已在最新版盒马实机验证。
 # 上游：https://raw.githubusercontent.com/zirawell/R-Store/main/Rule/Surge/Adblock/App/H/%E7%9B%92%E9%A9%AC/freshippo.sgmodule
-# 上游规则 SHA256：3a8a44c3cdbbce82e2d205e093361f7a98e2362484917eb929b1993190d770f3
+# 上游规则 SHA256：909bb4f3fff30dc1cc165a723bb1f3b7842829df03228cebf41f2cfe08188cc1
 # 自动生成；名称和描述请修改 Surge/scripts/build-freshippo.mjs，直接改成品会被同步覆盖。
-# 完整保留上游分流、URL Rewrite、Map Local、Script 与 MITM；远程 JS 直引原作者，构建时不复制或执行正文，Surge 客户端会按规则运行远程脚本。
+# 保留盒马分流和改写；跳过淘宝共享交易接口及其 MITM 主机；远程 JS 直引原作者，构建时不复制或执行正文，Surge 客户端会按规则运行远程脚本。
 # Surge 兼容：data-type=json 改为 text + application/json；max-size=0 按官方不限响应大小写法规范为 -1。
 # IP pre-matching 可能在普通分流前生效；如其他阿里 App 或购物功能异常，请停用模块。
 # 上游标注测试 Surge iOS 5.14.2；建议 iOS 5.14.2+ / Mac 5.9+。不添加整域拒绝规则。
@@ -53,4 +53,4 @@ IP-CIDR, 203.119.238.63/32, REJECT, no-resolve, pre-matching
 freshippo = type=http-response,pattern=^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/mtop\.wdk\.render\.query(?>indexpage|mypage|tabfeedstream),requires-body=true,max-size=-1,script-update-interval=86400,script-path=https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/freshippo.js
 
 [MITM]
-hostname= %APPEND% amdc.m.taobao.com, acs.m.taobao.com, acs-m.freshippo.com
+hostname = %APPEND% amdc.m.taobao.com, acs.m.taobao.com, acs-m.freshippo.com
