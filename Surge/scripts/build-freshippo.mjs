@@ -26,6 +26,8 @@ const ALLOWED_IPS = new Set([
 ]);
 const ALLOWED_HOSTS = new Set(['amdc.m.taobao.com', 'acs.m.taobao.com', 'acs-m.freshippo.com']);
 const ACS_PREFIX = String.raw`^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/`;
+const SHARED_TRADE_HOST = 'trade-acs.m.taobao.com';
+const SHARED_TRADE_PATTERN = String.raw`^https?:\/\/trade-acs\.m\.taobao\.com\/gw\/mtop\.trade\.query\.bag`;
 const ALLOWED_PATTERNS = {
   'URL Rewrite': new Set([
     String.raw`^https?:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch\?appkey=23230111`,
@@ -128,6 +130,8 @@ function parseSource(source) {
       }
       if (Object.keys(parameters).length !== 5 || parameters.type !== 'http-response' || !['1', 'true'].includes(parameters['requires-body'])
         || !/^(?:-1|0|[1-9]\d*)$/.test(parameters['max-size']) || parameters['script-path'] !== SCRIPT_URL) fail(lineNumber, '响应脚本类型、大小或地址发生未审核变化');
+      // This cart endpoint is shared with Taobao and has no Freshippo-specific match.
+      if (parameters.pattern === SHARED_TRADE_PATTERN) continue;
       checkPattern(section, parameters.pattern, lineNumber);
       const maximumSize = parameters['max-size'] === '0' ? '-1' : parameters['max-size'];
       if (maximumSize !== parameters['max-size']) counts.sizeCompatibility += 1;
@@ -136,7 +140,9 @@ function parseSource(source) {
       const match = line.match(/^hostname\s*=\s*%APPEND%\s+(.+)$/);
       if (!match || counts.MITM) fail(lineNumber, '未知或重复 MITM 配置');
       const hosts = match[1].split(',').map((host) => host.trim());
-      if (!hosts.length || hosts.some((host) => !ALLOWED_HOSTS.has(host)) || new Set(hosts).size !== hosts.length) fail(lineNumber, 'MITM 主机超出已审核盒马范围');
+      const moduleHosts = hosts.filter((host) => host !== SHARED_TRADE_HOST);
+      if (!moduleHosts.length || moduleHosts.some((host) => !ALLOWED_HOSTS.has(host)) || new Set(hosts).size !== hosts.length) fail(lineNumber, 'MITM 主机超出已审核盒马范围');
+      rendered = 'hostname = %APPEND% ' + moduleHosts.join(', ');
     }
     body.push(rendered);
     counts[section] += 1;
@@ -165,7 +171,7 @@ function renderModule(source, parsed) {
     `# 上游：${SOURCE_URL}`,
     `# 上游规则 SHA256：${createHash('sha256').update(source).digest('hex')}`,
     '# 自动生成；名称和描述请修改 Surge/scripts/build-freshippo.mjs，直接改成品会被同步覆盖。',
-    '# 完整保留上游分流、URL Rewrite、Map Local、Script 与 MITM；远程 JS 直引原作者，构建时不复制或执行正文，Surge 客户端会按规则运行远程脚本。',
+    '# 保留盒马分流和改写；跳过淘宝共享交易接口及其 MITM 主机；远程 JS 直引原作者，构建时不复制或执行正文，Surge 客户端会按规则运行远程脚本。',
     '# Surge 兼容：data-type=json 改为 text + application/json；max-size=0 按官方不限响应大小写法规范为 -1。',
     '# IP pre-matching 可能在普通分流前生效；如其他阿里 App 或购物功能异常，请停用模块。',
     '# 上游标注测试 Surge iOS 5.14.2；建议 iOS 5.14.2+ / Mac 5.9+。不添加整域拒绝规则。',
@@ -192,7 +198,7 @@ async function main() {
   const javascript = await fetchText(SCRIPT_URL, 5 * 1024 * 1024);
   try { new Script(javascript, { filename: SCRIPT_URL }); } catch (error) { throw new Error(`上游 JavaScript 编译失败，保留旧成品：${error.message}`); }
   const module = renderModule(source, parsed);
-  console.log(`校验通过：${JSON.stringify(parsed.counts)}；完整保留上游规则，远程脚本 1 个。`);
+  console.log(`校验通过：${JSON.stringify(parsed.counts)}；仅发布盒马范围内的规则，远程脚本 1 个。`);
   if (CHECK_ONLY) { console.log('只校验，不写入成品。'); return; }
   const changedModule = await writeIfChanged(OUTPUT_MODULE, module);
   const changedSource = await writeIfChanged(OUTPUT_SOURCE, source);
