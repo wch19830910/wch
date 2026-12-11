@@ -13,7 +13,7 @@
 # 本地自定义功能独立编写；不内嵌、转载或运行 Keywos 原脚本。
 # 上游规则 SHA256：3d09d41ed78536e091612afd10fc471455ae82b274bbbf2f0b37399078e1677b
 # 上游脚本 SHA256：6ba468eb994e3843d69563f8f3b31c2d63a62a68d60fc3a1fd61947c1546936f
-# 四份上游源均按已审查 hash 保护；变化时停止自动发布，人工兼容审查并测试后才能更新。
+# 两份构建来源均按已审查 hash 保护；变化时停止自动发布。Keywos 仅保留为历史设计参考。
 # 生成脚本：Surge/scripts/build-netease-music.mjs；自定义源码：netease-customize.mjs / netease-runtime.mjs。
 # 单个响应入口，统一解码/处理/编码；参数由 Surge 原生模块参数表保存。
 # 为保留真实会员数据，自定义层接管会员侧栏响应，不再将整个会员 data 清空。
