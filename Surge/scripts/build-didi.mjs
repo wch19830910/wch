@@ -110,7 +110,7 @@ export function parseSource(source) {
     const [, pattern, action, argument = ''] = match;
     if (action !== 'reject-dict' && action !== 'jsonjq-response-body') fail(lineNumber, `不支持的命令：${action}`);
     validatePattern(pattern, lineNumber);
-    const key = `${pattern} ${action}`;
+    const key = pattern;
     if (seenRules.has(key)) fail(lineNumber, '重复重写规则');
     seenRules.add(key);
     let section, converted;
@@ -130,8 +130,11 @@ export function parseSource(source) {
   if (metadata.name !== '滴滴出行' || metadata.author !== '怎么肥事' || !/^\d{4}-\d{1,2}-\d{1,2}$/.test(metadata.update || '')) {
     throw new Error('上游应用、作者或更新元数据不符合预期；保留旧成品。');
   }
+  // 同一个接口可从整包拦截迁移到 JQ，完整性按重写总数校验。
+  const rewriteCount = counts['reject-dict'] + counts['jsonjq-response-body'];
   if (!hostnames || hostnames.length !== ALLOWED_DOMAINS.size + ALLOWED_IP_HOSTS.size ||
-      counts.host !== 1 || counts['ip-cidr'] !== ALLOWED_CIDRS.size || counts['reject-dict'] < 12 || counts['jsonjq-response-body'] < 12) {
+      counts.host !== 1 || counts['ip-cidr'] !== ALLOWED_CIDRS.size ||
+      rewriteCount < 24 || counts['reject-dict'] < 8 || counts['jsonjq-response-body'] < 12) {
     throw new Error('上游缺少预期的完整分流、重写或 MITM 配置；保留旧成品。');
   }
   return { sections, counts, hostnames, metadata };
