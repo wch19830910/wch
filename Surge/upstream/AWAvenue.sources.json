@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "source": {
     "url": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge-module-Only.Ads.sgmodule",
-    "sha256": "97795a581ac1fd6eb59e8e3d87fb894b218d2a6416a31ede7ff37f77f286959b",
+    "sha256": "2154075519d98474c97b963117a1b25121da7c804a3366e6a3caf782d10c8e0d",
     "metadata": {
       "name": "AWAvenue Ads Rule",
-      "desc": "Update time: 2026-12-02 11:21:54 UTC+8\\nHomepage: https://github.com/TG-Twilight/AWAvenue-Ads-Rule",
+      "desc": "Update time: 2026-12-26 14:43:03 UTC+8\\nHomepage: https://github.com/TG-Twilight/AWAvenue-Ads-Rule",
       "category": "广告拦截",
       "author": "TG-Twilight[https://github.com/TG-Twilight]",
       "icon": "https://avatars.githubusercontent.com/u/121682528?s=144",
@@ -18,9 +18,9 @@
     "spdx": "GPL-3.0-only"
   },
   "counts": {
-    "source": 657,
-    "selected": 653,
-    "excluded": 4,
+    "source": 671,
+    "selected": 665,
+    "excluded": 6,
     "skippedIPs": 13
   },
   "protectedHosts": {
@@ -41,7 +41,7 @@
     {
       "type": "DOMAIN",
       "host": "open.snssdk.com",
-      "sourceLine": 456,
+      "sourceLine": 459,
       "protectedHosts": [
         "open.snssdk.com"
       ]
@@ -49,7 +49,7 @@
     {
       "type": "DOMAIN",
       "host": "optimus-ads.amap.com",
-      "sourceLine": 458,
+      "sourceLine": 461,
       "protectedHosts": [
         "optimus-ads.amap.com"
       ]
@@ -57,10 +57,24 @@
     {
       "type": "DOMAIN",
       "host": "sdkapp.uve.weibo.com",
-      "sourceLine": 531,
+      "sourceLine": 536,
       "protectedHosts": [
         "sdkapp.uve.weibo.com"
       ]
+    },
+    {
+      "type": "DOMAIN-SUFFIX",
+      "host": "fancyapi.com",
+      "sourceLine": 682,
+      "protectedHosts": [],
+      "reason": "跳过整域后缀，保留通过校验的精确域名规则"
+    },
+    {
+      "type": "DOMAIN-SUFFIX",
+      "host": "pglstatp-toutiao.com",
+      "sourceLine": 683,
+      "protectedHosts": [],
+      "reason": "跳过整域后缀，保留通过校验的精确域名规则"
     }
   ],
   "skippedIPRules": [
