@@ -19,6 +19,7 @@ export const EXCLUSIONS = Object.freeze({
   'open.snssdk.com': '头条OAuth共享授权主机，不作整域广告拒绝',
 });
 const SUFFIXES = new Set(['1rtb.com', 'a.market.xiaomi.com', 'ad.gameley.com', 'adintl.cn', 'adsmoloco.com', 'adx.adwangmai.com', 'data.hicloud.com', 'ubixioe.com', 'unityads.unity3d.com', 'vlion.cn', 'yfanads.com', 'zhangyuyidong.cn']);
+const EXCLUDED_SUFFIXES = new Set(['fancyapi.com', 'pglstatp-toutiao.com']);
 const KEYWORDS = new Set(['-ad.sm.cn', '-ad.video.yximgs.com', '-ad.wtzw.com', '-be-pack-sign.pglstatp-toutiao.com']);
 const BUSINESS_HOSTS = ['www.douyin.com', 'aweme.snssdk.com', 'api.amemv.com', 'beta-luna.douyin.com', 'api.qishui.com', 'mp.weixin.qq.com', 'ucmp.sf-express.com', 'api.blibee.com', 'acs.m.taobao.com', 'acs-m.freshippo.com', 'acs.m.goofish.com', 'g-acs.m.goofish.com', 'home.mi.com', 'api.zhihu.com', 'interface.music.163.com', 'tiebac.baidu.com', 'c.tieba.baidu.com', 'app-api.smzdm.com', 'm.riskbird.com', 'm5.amap.com', 'api.coolapk.com'];
 const SHARED_HOSTS = ['jpush.cn', 'jpush.io', 'getui.cn', 'getui.com', 'getui.net', 'tpns.qq.com', 'openinstall.com', 'httpdns.music.163.com'];
@@ -68,6 +69,10 @@ export function parseSource(source) {
   for (const rule of rules) {
     const protectedHosts = Object.keys(EXCLUSIONS).filter((h) => overlapsExclusion(rule, h));
     if (protectedHosts.length) { excluded.push({ ...rule, protectedHosts }); continue; }
+    if (rule.type === 'DOMAIN-SUFFIX' && EXCLUDED_SUFFIXES.has(rule.host)) {
+      excluded.push({ ...rule, protectedHosts, reason: '跳过整域后缀，保留通过校验的精确域名规则' });
+      continue;
+    }
     // New or broadened suffix/keyword rules require human review; new exact ad hosts can sync.
     if (rule.type === 'DOMAIN-SUFFIX' && !SUFFIXES.has(rule.host) || rule.type === 'DOMAIN-KEYWORD' && !KEYWORDS.has(rule.host)) fail(`后缀或关键词范围变化：${rule.type},${rule.host}`);
     if ([...BUSINESS_HOSTS, ...SHARED_HOSTS].some((h) => overlapsExclusion(rule, h)) || /(?:^|\.)tnc[0-9*-]/.test(rule.host) || /(?:^|[.-])httpdns(?:[.-]|$)/.test(rule.host)) fail(`新增业务或共享接口拦截需审查：${rule.host}`);
@@ -90,7 +95,9 @@ export function renderModule(source, parsed) {
     '# 许可、原始快照、构建与测试源码随仓库公开；无任何保证。',
     '# 许可：https://github.com/wch19830910/wch/blob/main/Surge/licenses/AWAvenue-GPL-3.0.txt',
     '# 说明：https://github.com/wch19830910/wch/blob/main/Surge/AdBlock/AWAvenue.md',
-    ...Object.entries(EXCLUSIONS).map(([host, reason]) => `# 排除 ${host}：${reason}`), '', '[Rule]',
+    ...Object.entries(EXCLUSIONS).map(([host, reason]) => `# 排除 ${host}：${reason}`),
+    ...parsed.excluded.filter((rule) => rule.reason).map(({ type, host, reason }) => `# 排除 ${type},${host}：${reason}`),
+    '', '[Rule]',
     ...parsed.selected.map(({ type, host }) => `${type},${host},REJECT,extended-matching,pre-matching`), '',
   ].join('\n');
 }
