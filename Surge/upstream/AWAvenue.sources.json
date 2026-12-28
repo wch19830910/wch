@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "source": {
     "url": "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge-module-Only.Ads.sgmodule",
-    "sha256": "2154075519d98474c97b963117a1b25121da7c804a3366e6a3caf782d10c8e0d",
+    "sha256": "38c01242e59372478a78ae16500a08e23fbfa17431ad27dcac670c75053b877b",
     "metadata": {
       "name": "AWAvenue Ads Rule",
-      "desc": "Update time: 2026-12-26 14:43:03 UTC+8\\nHomepage: https://github.com/TG-Twilight/AWAvenue-Ads-Rule",
+      "desc": "Update time: 2026-12-29 02:52:01 UTC+8\\nHomepage: https://github.com/TG-Twilight/AWAvenue-Ads-Rule",
       "category": "广告拦截",
       "author": "TG-Twilight[https://github.com/TG-Twilight]",
       "icon": "https://avatars.githubusercontent.com/u/121682528?s=144",
@@ -18,8 +18,8 @@
     "spdx": "GPL-3.0-only"
   },
   "counts": {
-    "source": 671,
-    "selected": 665,
+    "source": 685,
+    "selected": 679,
     "excluded": 6,
     "skippedIPs": 13
   },
@@ -41,7 +41,7 @@
     {
       "type": "DOMAIN",
       "host": "open.snssdk.com",
-      "sourceLine": 459,
+      "sourceLine": 462,
       "protectedHosts": [
         "open.snssdk.com"
       ]
@@ -49,7 +49,7 @@
     {
       "type": "DOMAIN",
       "host": "optimus-ads.amap.com",
-      "sourceLine": 461,
+      "sourceLine": 464,
       "protectedHosts": [
         "optimus-ads.amap.com"
       ]
@@ -57,7 +57,7 @@
     {
       "type": "DOMAIN",
       "host": "sdkapp.uve.weibo.com",
-      "sourceLine": 536,
+      "sourceLine": 542,
       "protectedHosts": [
         "sdkapp.uve.weibo.com"
       ]
@@ -65,14 +65,14 @@
     {
       "type": "DOMAIN-SUFFIX",
       "host": "fancyapi.com",
-      "sourceLine": 682,
+      "sourceLine": 696,
       "protectedHosts": [],
       "reason": "跳过整域后缀，保留通过校验的精确域名规则"
     },
     {
       "type": "DOMAIN-SUFFIX",
       "host": "pglstatp-toutiao.com",
-      "sourceLine": 683,
+      "sourceLine": 697,
       "protectedHosts": [],
       "reason": "跳过整域后缀，保留通过校验的精确域名规则"
     }
