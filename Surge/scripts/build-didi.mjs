@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Node.js 20+、jq。完整转换墨鱼官方索引推荐的 ZenmoFeiShi 滴滴规则；不请求滴滴业务接口。
+import { fetchUpstream } from './fetch-upstream.mjs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
@@ -29,8 +30,8 @@ const ALLOWED_IP_HOSTS = new Set([
 ]);
 
 async function fetchText(url, maxBytes) {
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(30_000), headers: { 'User-Agent': 'DiDi-Surge-native-builder/1.0' },
+  const response = await fetchUpstream(url, {
+    headers: { 'User-Agent': 'DiDi-Surge-native-builder/1.0' },
   });
   if (!response.ok || response.url !== url) throw new Error(`下载失败或地址发生未审核跳转：HTTP ${response.status} ${url}`);
   if (Number(response.headers.get('content-length')) > maxBytes) throw new Error(`远程文件过大：${url}`);

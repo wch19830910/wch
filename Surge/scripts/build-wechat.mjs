@@ -2,6 +2,7 @@
 // Original rule references: ddgksf2013 / 墨鱼. Modified 2026-10-26 for native Surge publishing.
 // Attribution and source restrictions: Surge/licenses/ddgksf2013-WeChat-NOTICE.txt.
 // Third-party JavaScript is statically reviewed, never executed, saved or published by this builder.
+import { fetchUpstream } from './fetch-upstream.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -229,7 +230,7 @@ export function renderSources(sources, parsed) {
 }
 
 async function fetchSource(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000), headers: { 'User-Agent': 'Surge iOS/5.14.0' } });
+  const response = await fetchUpstream(url, { headers: { 'User-Agent': 'Surge iOS/5.14.0' } });
   if (!response.ok || response.url !== url) fail('下载来源', `失败或出现未审核跳转：HTTP ${response.status} ${url}`);
   if (Number(response.headers.get('content-length')) > MAX_SOURCE_BYTES) fail('下载来源', '内容过大');
   const source = await response.text();

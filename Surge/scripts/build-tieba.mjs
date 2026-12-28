@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Node.js 20+、jq。合并 app2smile 原生规则与墨鱼五类页面净化；不执行下载的 JavaScript。
 // app2smile 相关内容遵循 MIT，许可证：Surge/licenses/app2smile-MIT.txt。
+import { fetchUpstream } from './fetch-upstream.mjs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
@@ -218,7 +219,7 @@ export function renderModule(app2Source, ddgSource, adSource, app2, ddg, adRules
 }
 
 async function fetchText(url, maxBytes) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000), headers: { 'User-Agent': 'Surge' } });
+  const response = await fetchUpstream(url, { headers: { 'User-Agent': 'Surge' } });
   if (!response.ok || response.url !== url) throw new Error(`下载失败或出现未审核跳转：HTTP ${response.status} ${url}`);
   if (Number(response.headers.get('content-length')) > maxBytes) throw new Error(`远程文件过大：${url}`);
   const body = await response.text();

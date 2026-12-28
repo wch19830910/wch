@@ -3,6 +3,7 @@
 // Based on zirawell/R-Store, with original RuCu6 attribution retained.
 // Modified 2026-10-26: reviewed native Surge publishing and optional content filters.
 // License: Surge/licenses/zirawell-GPL-3.0.txt. Provided without warranty.
+import { fetchUpstream } from './fetch-upstream.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -175,7 +176,7 @@ export function renderModule(source, parsed, scriptHash = SCRIPT_SHA256) {
 }
 
 async function fetchText(url, maxBytes) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000), headers: { 'User-Agent': 'Surge' } });
+  const response = await fetchUpstream(url, { headers: { 'User-Agent': 'Surge' } });
   if (!response.ok || response.url !== url) throw new Error(`下载失败或出现未审核跳转：HTTP ${response.status} ${url}`);
   if (Number(response.headers.get('content-length')) > maxBytes) throw new Error(`远程文件过大：${url}`);
   const body = await response.text();
