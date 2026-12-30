@@ -8,8 +8,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # 2026-10-28 修改声明：从Only.Ads排除冲突规则；其余通过审查的规则保留原顺序和选项。
 # 上游：https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Surge-module-Only.Ads.sgmodule
-# 上游SHA256：38c01242e59372478a78ae16500a08e23fbfa17431ad27dcac670c75053b877b
-# 来源域名685条；保留679条；排除6条；跳过IP规则13条。
+# 上游SHA256：3431735f8dd8fcaf263164453f9265be76305eae2eb9258c96c970b51e9c10d7
+# 来源域名687条；保留681条；排除6条；跳过IP规则13条。
 # 排除不是强制DIRECT：被排除请求继续按你已有配置分流。pre-matching拒绝不能靠普通DIRECT或调整模块顺序覆盖。
 # 许可、原始快照、构建与测试源码随仓库公开；无任何保证。
 # 许可：https://github.com/wch19830910/wch/blob/main/Surge/licenses/AWAvenue-GPL-3.0.txt
@@ -569,6 +569,8 @@ DOMAIN,smad.ms.zhangyue.net,REJECT,extended-matching,pre-matching
 DOMAIN,smartad.10010.com,REJECT,extended-matching,pre-matching
 DOMAIN,sms.ads.oppomobile.com,REJECT,extended-matching,pre-matching
 DOMAIN,ssapi.anythinktech.com,REJECT,extended-matching,pre-matching
+DOMAIN,ssp-sdk-api.jiguang.cn,REJECT,extended-matching,pre-matching
+DOMAIN,ssp-sdk-status.jiguang.cn,REJECT,extended-matching,pre-matching
 DOMAIN,ssp.cloooud.com,REJECT,extended-matching,pre-matching
 DOMAIN,static-s.iqiyi.com,REJECT,extended-matching,pre-matching
 DOMAIN,static.ads-twitter.com,REJECT,extended-matching,pre-matching
