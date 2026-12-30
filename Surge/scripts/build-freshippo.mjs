@@ -8,6 +8,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { fetchUpstream } from './fetch-upstream.mjs';
 
 const SOURCE_URL = 'https://raw.githubusercontent.com/zirawell/R-Store/main/Rule/Surge/Adblock/App/H/%E7%9B%92%E9%A9%AC/freshippo.sgmodule';
 const SCRIPT_URL = 'https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Scripts/AntiAd/freshippo.js';
@@ -17,7 +18,7 @@ const SURGE_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUTPUT_MODULE = resolve(SURGE_ROOT, 'AdBlock/Freshippo.sgmodule');
 const OUTPUT_SOURCE = resolve(SURGE_ROOT, 'upstream/freshippo.sgmodule');
 const CHECK_ONLY = process.argv.includes('--check');
-const SECTION_NAMES = new Set(['Rule', 'URL Rewrite', 'Map Local', 'Script', 'MITM']);
+const REQUIRED_SECTIONS = new Set(['Rule', 'URL Rewrite', 'Map Local', 'Script', 'MITM']);
 const HEADER_NAMES = new Set(['name', 'desc', 'openUrl', 'bundleId', 'author', 'tag', 'basedOn', 'surge_version', 'homepage', 'icon', 'date', 'raw-url']);
 const ALLOWED_IPS = new Set([
   '59.82.14.1', '59.82.14.161', '59.82.34.147', '59.82.34.255',
@@ -26,6 +27,7 @@ const ALLOWED_IPS = new Set([
 ]);
 const ALLOWED_HOSTS = new Set(['amdc.m.taobao.com', 'acs.m.taobao.com', 'acs-m.freshippo.com']);
 const ACS_PREFIX = String.raw`^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/`;
+const STORE_TAB_REWRITE = String.raw`http-response-jq ^https?:\/\/acs(\.|-)m\.(taobao|freshippo)\.com\/gw\/mtop\.wdk\.lbs\.location\.shopdecideapi\.decideformain '.data.groupList[0].ext.tabConfig.normalTabListB |= map(select(.code != "HEMAX2"))'`;
 const SHARED_TRADE_HOST = 'trade-acs.m.taobao.com';
 const SHARED_TRADE_PATTERN = String.raw`^https?:\/\/trade-acs\.m\.taobao\.com\/gw\/mtop\.trade\.query\.bag`;
 const ALLOWED_PATTERNS = {
@@ -51,7 +53,7 @@ if (process.argv.slice(2).some((argument) => argument !== '--check')) {
 }
 
 async function fetchText(url, maxBytes) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000), headers: { 'User-Agent': 'Surge' } });
+  const response = await fetchUpstream(url, { headers: { 'User-Agent': 'Surge' } });
   if (!response.ok || response.url !== url) throw new Error(`下载失败或出现未审核跳转：HTTP ${response.status} ${url}`);
   if (Number(response.headers.get('content-length')) > maxBytes) throw new Error(`远程文件过大：${url}`);
   const body = await response.text();
@@ -76,12 +78,12 @@ function parseSource(source) {
   const body = [];
   const seenSections = new Set();
   const seenRules = new Set();
-  const counts = { 'Rule': 0, 'URL Rewrite': 0, 'Map Local': 0, 'Script': 0, 'MITM': 0, jsonCompatibility: 0, sizeCompatibility: 0 };
+  const counts = { 'Rule': 0, 'URL Rewrite': 0, 'Map Local': 0, 'Script': 0, 'MITM': 0, jsonCompatibility: 0, sizeCompatibility: 0, skippedStoreTabRewrite: 0 };
   let section;
   for (const [index, original] of source.replace(/^\uFEFF/, '').split(/\r?\n/).entries()) {
     const lineNumber = index + 1;
     const line = original.trim();
-    if (!line) { if (section) body.push(''); continue; }
+    if (!line) { if (section && section !== 'Body Rewrite') body.push(''); continue; }
     if (line.startsWith('#!')) {
       if (section) fail(lineNumber, '元信息出现在规则段内');
       const match = line.match(/^#!([A-Za-z_-]+)=(.*)$/);
@@ -92,16 +94,22 @@ function parseSource(source) {
     if (line.startsWith('#') || line.startsWith('//')) { if (section) body.push(original); continue; }
     if (line.startsWith('[')) {
       const match = line.match(/^\[([^\]]+)\]$/);
-      if (!match || !SECTION_NAMES.has(match[1]) || seenSections.has(match[1])) fail(lineNumber, '未知或重复配置段');
+      if (!match || (!REQUIRED_SECTIONS.has(match[1]) && match[1] !== 'Body Rewrite') || seenSections.has(match[1])) fail(lineNumber, '未知或重复配置段');
       section = match[1];
       seenSections.add(section);
-      body.push(line);
+      if (section !== 'Body Rewrite') body.push(line);
       continue;
     }
     if (!section) fail(lineNumber, '配置不属于已知规则段');
     if (seenRules.has(`${section}:${line}`)) fail(lineNumber, '重复规则');
     seenRules.add(`${section}:${line}`);
     let rendered = original;
+    if (section === 'Body Rewrite') {
+      // The location endpoint also supplies normal store tabs. Keep this known rewrite out of the module.
+      if (line !== STORE_TAB_REWRITE) fail(lineNumber, '未审核的 Body Rewrite 规则');
+      counts.skippedStoreTabRewrite += 1;
+      continue;
+    }
     if (section === 'Rule') {
       const fields = line.split(',').map((field) => field.trim());
       if (fields.length !== 5 || fields[0] !== 'IP-CIDR' || fields[2] !== 'REJECT' || fields[3] !== 'no-resolve' || fields[4] !== 'pre-matching'
@@ -148,7 +156,7 @@ function parseSource(source) {
     counts[section] += 1;
   }
   if (metadata.bundleId !== 'com.wdk.hmxs' || metadata.author !== 'zirawell[https://github.com/zirawell]' || !metadata.name?.includes('盒马')
-    || seenSections.size !== SECTION_NAMES.size || counts.Rule < 1 || counts['URL Rewrite'] < 1 || counts['Map Local'] < 1 || counts.Script !== 1 || counts.MITM !== 1) {
+    || [...REQUIRED_SECTIONS].some((name) => !seenSections.has(name)) || (seenSections.has('Body Rewrite') && counts.skippedStoreTabRewrite !== 1) || counts.Rule < 1 || counts['URL Rewrite'] < 1 || counts['Map Local'] < 1 || counts.Script !== 1 || counts.MITM !== 1) {
     throw new Error('上游缺少预期盒马规则、作者或配置段；保留旧成品。');
   }
   return { metadata, body, counts };
@@ -176,6 +184,7 @@ function renderModule(source, parsed) {
     '# IP pre-matching 可能在普通分流前生效；如其他阿里 App 或购物功能异常，请停用模块。',
     '# 上游标注测试 Surge iOS 5.14.2；建议 iOS 5.14.2+ / Mac 5.9+。不添加整域拒绝规则。',
     '',
+    ...(parsed.counts.skippedStoreTabRewrite ? ['# 上游门店定位接口的 HEMAX2 标签改写已跳过，保留正常门店入口。'] : []),
     ...parsed.body,
     '',
   ].join('\n');
